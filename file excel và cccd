@@ -1,0 +1,117 @@
+project/
+│
+├── index.html
+└── README.md
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Excel Editor</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+
+    <style>
+        body {
+            font-family: Arial;
+            margin: 20px;
+        }
+
+        input {
+            margin: 5px;
+            padding: 8px;
+            width: 250px;
+        }
+
+        button {
+            padding: 10px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>Upload File Excel</h2>
+
+    <input type="file" id="excelFile" accept=".xlsx,.xls">
+
+    <h3>Nhập dữ liệu</h3>
+
+    <div id="formArea">
+        <input type="text" id="name" placeholder="Họ tên"><br>
+        <input type="text" id="email" placeholder="Email"><br>
+        <input type="text" id="phone" placeholder="Số điện thoại"><br>
+    </div>
+
+    <button onclick="saveToExcel()">
+        Ghi vào Excel
+    </button>
+
+    <script>
+
+        let workbook;
+        let fileName;
+
+        document.getElementById('excelFile').addEventListener('change', function(e){
+
+            const file = e.target.files[0];
+
+            if(!file) return;
+
+            fileName = file.name;
+
+            const reader = new FileReader();
+
+            reader.onload = function(event){
+
+                const data = new Uint8Array(event.target.result);
+
+                workbook = XLSX.read(data, {
+                    type: 'array'
+                });
+
+                alert('Đã tải file Excel!');
+            };
+
+            reader.readAsArrayBuffer(file);
+        });
+
+        function saveToExcel(){
+
+            if(!workbook){
+                alert('Vui lòng tải file Excel trước!');
+                return;
+            }
+
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+            const phone = document.getElementById('phone').value;
+
+            const sheetName = workbook.SheetNames[0];
+            const worksheet = workbook.Sheets[sheetName];
+
+            let data = XLSX.utils.sheet_to_json(
+                worksheet,
+                {header:1}
+            );
+
+            data.push([
+                name,
+                email,
+                phone
+            ]);
+
+            workbook.Sheets[sheetName] =
+                XLSX.utils.aoa_to_sheet(data);
+
+            XLSX.writeFile(
+                workbook,
+                'updated_' + fileName
+            );
+
+            alert('Đã lưu dữ liệu vào Excel!');
+        }
+
+    </script>
+
+</body>
+</html>
